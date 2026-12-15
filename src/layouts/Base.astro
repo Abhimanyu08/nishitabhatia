@@ -1,6 +1,7 @@
 ---
 import "../styles/tokens.css";
 import "../styles/global.css";
+import { Font } from "astro:assets";
 
 interface Props {
     title?: string;
@@ -22,6 +23,8 @@ const {
         <meta name="description" content={description} />
         <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
         <link rel="sitemap" href="/sitemap-index.xml" />
+        <Font cssVariable="--font-body-face" preload />
+        <Font cssVariable="--font-display-face" />
     </head>
     <body>
         <slot />
