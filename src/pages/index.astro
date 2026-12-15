@@ -1,16 +1,36 @@
 ---
+import Base from "../layouts/Base.astro";
 ---
 
-<html lang="en">
-	<head>
-		<meta charset="utf-8" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<link rel="icon" href="/favicon.ico" />
-		<meta name="viewport" content="width=device-width" />
-		<meta name="generator" content={Astro.generator} />
-		<title>Astro</title>
-	</head>
-	<body>
-		<h1>Astro</h1>
-	</body>
-</html>
+<Base>
+    <main class="demo">
+        <h1>Nishita Bhatia</h1>
+        <section class="swatch">Default</section>
+        <section class="swatch" style={{ "--color-accent": "#c9a227" }}>
+            Predator
+        </section>
+        <section class="swatch" style={{ "--color-accent": "#ff8a00" }}>
+            Amazon Ugadi
+        </section>
+        <section class="swatch" data-theme="dark">
+            LIMINA
+        </section>
+    </main>
+</Base>
+
+<style>
+    .demo {
+        display: grid;
+        gap: var(--space-m);
+        padding: var(--gutter);
+    }
+    h1 {
+        font-size: var(--step-5);
+    }
+    .swatch {
+        padding: var(--space-l);
+        background: var(--color-bg);
+        color: var(--color-ink);
+        border-left: var(--space-2xs) solid var(--color-accent);
+    }
+</style>
