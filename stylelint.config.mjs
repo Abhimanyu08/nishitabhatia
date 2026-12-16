@@ -31,7 +31,7 @@ export default {
     // Only the fonts and weights we actually load
     "declaration-property-value-allowed-list": {
       "font-family": ["/^var\\(--font-/", "inherit"],
-      "font-weight": ["400", "500", "normal", "inherit"],
+      "font-weight": ["400", "500", "700", "normal", "inherit"],
     },
 
     // And the *right* token family for each property

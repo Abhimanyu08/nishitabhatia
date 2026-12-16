@@ -1,75 +1,233 @@
 ---
 import { Image } from "astro:assets";
 import { site } from "../data/site";
-import heroImage from "../assets/hero.jpg";
+import collage from "../assets/hero/collage.png";
+import face from "../assets/hero/face.png";
+import faceTile from "../assets/hero/face-tile.png";
+import arrowRole from "../assets/hero/arrow-role.svg";
+import arrowIllustrator from "../assets/hero/arrow-illustrator.svg";
+import arrowBranding from "../assets/hero/arrow-branding.svg";
+
+/*
+ * The homepage hero (Figma node 77:8161). Built from a 2000 × 919
+ * screenshot of the frame, so positions are in that screenshot's pixels;
+ * the CSS multiplies them by --u, one screenshot pixel at the current width.
+ */
+
+const [first, last] = site.name.split(" ");
+
+// Where each of site.roles sits on the frame.
+const rolePlacements = [
+    { x: 1439, y: 247 }, // Senior graphic designer
+    { x: 818, y: 838 }, // Illustrator
+    { x: 118, y: 512 }, // Creative branding
+];
+
+// The same hand-drawn arrows as the split hero, turned to new angles.
+// x and y are the drawing's centre, w its width, `turn` its rotation in
+// degrees, and `flip` mirrors it top to bottom.
+const arrows = [
+    { src: arrowRole, x: 1411, y: 360, w: 226, turn: -15.6 },
+    { src: arrowBranding, x: 377, y: 418, w: 165, turn: 150 },
+    { src: arrowIllustrator, x: 766, y: 825, w: 90, turn: 60.7, flip: true },
+];
 ---
 
 <section class="hero">
-    <div class="tile">
-        <Image
-            src={heroImage}
-            alt="Placeholder hero image"
-            widths={[600, 1000, 1400, 2000]}
-            sizes="(min-width: 60rem) 50vw, 100vw"
-            priority
-        />
-    </div>
+    <div class="stage" style={`--face-tile: url(${faceTile.src})`}>
+        <div class="heads heads-left" aria-hidden="true"></div>
+        <div class="heads heads-right" aria-hidden="true"></div>
 
-    <div class="intro">
-        <h1 class="name">{site.name}</h1>
-        <p class="role">{site.role}</p>
-        <p class="lede">{site.intro}</p>
+        <h1 class="name" aria-label={site.name}>
+            <span>{first}</span>
+            <img class="face" src={face.src} alt="" width="85" height="85" />
+            <span>{last}</span>
+        </h1>
+
+        <div class="collage">
+            <Image
+                src={collage}
+                alt="Collage of Nishita's editorial, packaging and illustration work"
+                widths={[800, 1200, 1800, 2400, 2984]}
+                sizes="(min-width: 48rem) 80vw, 140vw"
+                priority
+            />
+        </div>
+
+        <ul class="roles">
+            {site.roles.map((role, i) => {
+                const p = rolePlacements[i];
+                return (
+                    <li class="role" style={p && `--x: ${p.x}; --y: ${p.y}`}>
+                        {role}
+                    </li>
+                );
+            })}
+        </ul>
+
+        <div class="arrows" aria-hidden="true">
+            {arrows.map((a) => (
+                <img
+                    class="arrow"
+                    src={a.src.src}
+                    alt=""
+                    style={`--x: ${a.x}; --y: ${a.y}; --w: ${a.w}; --turn: ${a.turn}deg; --flip: ${a.flip ? -1 : 1}`}
+                />
+            ))}
+        </div>
     </div>
 </section>
 
 <style>
     .hero {
+        container-type: inline-size;
+        overflow-x: clip;
+        background-color: var(--color-bg-hero);
+    }
+
+    /* ---- small screens: a simple stack ---- */
+
+    .stage {
         display: grid;
-        grid-template-areas:
-            "tile"
-            "intro";
-        align-content: space-between;
-        gap: var(--space-xl);
-        min-height: 100svh;
-        padding: var(--space-l) var(--gutter) var(--space-2xl);
-    }
-
-    @media (min-width: 60rem) {
-        .hero {
-            grid-template-columns: 1fr 1fr;
-            grid-template-areas:
-                ". tile"
-                "intro intro";
-        }
-    }
-
-    .tile {
-        grid-area: tile;
-    }
-
-    .tile img {
-        width: 100%;
-        aspect-ratio: 4 / 3;
-        object-fit: cover;
-    }
-
-    .intro {
-        grid-area: intro;
+        gap: var(--space-m);
+        padding-block: var(--space-m) var(--space-xl);
     }
 
     .name {
-        font-size: var(--step-5);
-        line-height: 0.9;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: var(--space-s);
+        font-family: var(--font-sans);
+        font-size: var(--step-2);
+        font-weight: 700;
+        line-height: 1;
     }
 
-    .role {
-        margin-top: var(--space-s);
+    .face {
+        width: 1.85em;
+        height: auto;
+    }
+
+    /* The collage image has empty space either side; make it wider than
+       the screen and centre it, so the drawing itself fills the width. */
+    .collage {
+        width: 140%;
+        justify-self: center;
+    }
+
+    .collage img {
+        width: 100%;
+        height: auto;
+    }
+
+    .roles {
+        padding-inline: var(--gutter);
+        list-style: none;
         font-size: var(--step-1);
+        font-style: italic;
+        line-height: normal;
+        text-transform: uppercase;
     }
 
-    .lede {
-        max-width: 40ch;
-        margin-top: var(--space-2xs);
-        color: var(--color-ink-muted);
+    .arrows,
+    .heads {
+        display: none;
+    }
+
+    /* ---- 48rem and up: the Figma composition, scaled ---- */
+
+    @media (min-width: 48rem) {
+        .stage {
+            --u: calc(100cqw / 2000);
+            /* sizes on the frame, as tokens for the rules below */
+            --text-hero-name: calc(46 * var(--u));
+            --text-hero-role: calc(39 * var(--u));
+            --space-hero-name-gap: calc(30 * var(--u));
+            display: block;
+            position: relative;
+            height: calc(919 * var(--u));
+            padding: 0;
+        }
+
+        .name,
+        .collage,
+        .role,
+        .arrow {
+            position: absolute;
+        }
+
+        /* centred on the collage, which sits a little left of centre */
+        .name {
+            left: calc(958.5 * var(--u));
+            top: calc(24 * var(--u));
+            height: calc(85 * var(--u));
+            translate: -50% 0;
+            gap: var(--space-hero-name-gap);
+            font-size: var(--text-hero-name);
+        }
+
+        .face {
+            width: calc(85 * var(--u));
+        }
+
+        .collage {
+            left: calc(161.5 * var(--u));
+            top: calc(125 * var(--u));
+            width: calc(1598 * var(--u));
+        }
+
+        .roles,
+        .arrows {
+            display: contents;
+        }
+
+        /*
+         * A column of small heads down each side, tops facing inward. Each
+         * is a row of faces as long as the stage is tall, turned on its
+         * top-left corner: 90deg for the left edge, -90deg for the right.
+         */
+        .heads {
+            display: block;
+            position: absolute;
+            top: 0;
+            width: calc(919 * var(--u));
+            height: calc(34 * var(--u));
+            background-image: var(--face-tile);
+            background-repeat: round;
+            background-position: left center;
+            background-size: auto 100%;
+            transform-origin: 0 0;
+        }
+
+        .heads-left {
+            left: calc(36 * var(--u));
+            rotate: 90deg;
+        }
+
+        .heads-right {
+            left: calc((2000 - 36) * var(--u));
+            top: calc(919 * var(--u));
+            rotate: -90deg;
+        }
+
+        .role,
+        .arrow {
+            left: calc(var(--x) * var(--u));
+            top: calc(var(--y) * var(--u));
+        }
+
+        .role {
+            font-size: var(--text-hero-role);
+            line-height: 1;
+            white-space: nowrap;
+        }
+
+        .arrow {
+            width: calc(var(--w) * var(--u));
+            translate: -50% -50%;
+            rotate: var(--turn);
+            scale: 1 var(--flip);
+        }
     }
 </style>

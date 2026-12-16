@@ -1,6 +1,7 @@
 :root {
     /* ---- primitives ---- */
     --gray-0: #ffffff;
+    --cream: #fff6e5;
     --gray-50: #f2f2f0;
     --gray-100: #e6e6e3;
     --gray-300: #bdbdb8;
@@ -9,8 +10,9 @@
     --gray-1000: #0a0a0a;
 
     /* ---- semantic colour ---- */
-    --color-bg: var(--gray-50);
+    --color-bg: var(--gray-0);
     --color-surface: var(--gray-100);
+    --color-bg-hero: var(--cream);
     --color-ink: var(--gray-900);
     --color-ink-muted: var(--gray-600);
     --color-line: var(--gray-900);
