@@ -12,7 +12,7 @@
     "astro": "astro",
     "lint": "stylelint \"src/**/*.{css,astro}\"",
     "generate-types": "cf workers types",
-    "deploy": "cf deploy"
+    "deploy": "echo \"Deploys only run from GitHub: push to master and the Deploy workflow publishes it. Use npm run build or cf dev to try things locally.\" && exit 1"
   },
   "dependencies": {
     "@astrojs/cloudflare": "^15.0.0",
