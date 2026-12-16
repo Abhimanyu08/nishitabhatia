@@ -1,0 +1,98 @@
+---
+import { Image } from "astro:assets";
+import { site } from "../data/site";
+import footerImage from "../assets/footer.jpg";
+
+const [user, domain] = site.email.split("@");
+const year = new Date().getFullYear();
+---
+
+<footer class="footer" data-theme="dark">
+    <div class="contact">
+        <p class="label">Get in touch</p>
+        <a class="email" href={`mailto:${site.email}`}>
+            {user}@<wbr />
+            {domain}
+        </a>
+        <ul class="links" role="list">
+            {site.links.map((link) => (
+                <li>
+                    <a href={link.href} rel="me">
+                        {link.label}
+                    </a>
+                </li>
+            ))}
+        </ul>
+    </div>
+
+    <div class="tile">
+        <Image
+            src={footerImage}
+            alt=""
+            widths={[600, 1000, 1400]}
+            sizes="(min-width: 60rem) 40vw, 100vw"
+        />
+    </div>
+
+    <p class="smallprint">
+        © {year} {site.name}
+    </p>
+</footer>
+
+<style>
+    .footer {
+        display: grid;
+        gap: var(--space-xl);
+        padding: var(--space-3xl) var(--gutter) var(--space-l);
+        background: var(--color-bg);
+        color: var(--color-ink);
+    }
+
+    @media (min-width: 60rem) {
+        .footer {
+            grid-template-columns: 3fr 2fr;
+            align-items: end;
+        }
+    }
+
+    .label {
+        color: var(--color-ink-muted);
+    }
+
+    .email {
+        display: block;
+        margin-top: var(--space-2xs);
+        font-family: var(--font-display);
+        font-size: var(--step-4);
+        line-height: 1;
+        text-decoration: none;
+        overflow-wrap: anywhere;
+    }
+
+    .email:hover {
+        color: var(--color-accent);
+    }
+
+    .links {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--space-m);
+        margin-top: var(--space-l);
+        padding: 0;
+        list-style: none;
+    }
+
+    .tile img {
+        width: 100%;
+        aspect-ratio: 4 / 3;
+        object-fit: cover;
+    }
+
+    .smallprint {
+        grid-column: 1 / -1;
+        padding-top: var(--space-m);
+        border-top: 1px solid var(--color-line);
+        color: var(--color-ink-muted);
+        font-size: var(--step--1);
+    }
+</style>

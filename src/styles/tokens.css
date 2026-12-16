@@ -27,10 +27,8 @@
     );
 
     /* ---- type ---- */
-    --font-sans:
-        ui-sans-serif, system-ui, -apple-system, "Helvetica Neue", Arial,
-        sans-serif;
-    --font-display: var(--font-sans);
+    --font-sans: var(--font-body-face);
+    --font-display: var(--font-display-face);
 
     /* fluid type scale: grows smoothly between mobile and desktop */
     --step--1: clamp(0.83rem, 0.8rem + 0.15vw, 0.9rem);

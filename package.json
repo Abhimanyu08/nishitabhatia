@@ -9,12 +9,18 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "astro": "astro"
+    "astro": "astro",
+    "lint": "stylelint \"src/**/*.{css,astro}\""
   },
   "dependencies": {
     "@astrojs/markdown-satteri": "^0.5.0",
     "@astrojs/mdx": "^8.2.0",
     "@astrojs/sitemap": "^3.7.8",
     "astro": "^7.5.1"
+  },
+  "devDependencies": {
+    "postcss-html": "^2.0.1",
+    "stylelint": "^18.2.0",
+    "stylelint-config-html": "^2.0.0"
   }
 }
