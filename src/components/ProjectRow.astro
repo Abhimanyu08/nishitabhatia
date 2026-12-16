@@ -1,57 +1,109 @@
 ---
 import type { CollectionEntry } from "astro:content";
 import { Image } from "astro:assets";
+import { projectStyle } from "../lib/projectStyle";
 
 interface Props {
     project: CollectionEntry<"projects">;
 }
 
 const { project } = Astro.props;
-const { title, summary, accent, theme, strip } = project.data;
+const { title, summary, theme, strip } = project.data;
 ---
 
 <article
     class="row"
     data-theme={theme}
-    style={accent ? { "--color-accent": accent } : undefined}
+    style={projectStyle(project.data)}
+    data-stack
 >
-    <header class="intro">
-        <h2 class="title">
-            <a href={`/work/${project.id}/`}>{title}</a>
-        </h2>
-        <p class="summary">{summary}</p>
-    </header>
+    {/* Once the intro has scrolled out sideways, the title stays on as a
+        vertical tab at the left edge (shown by the script below). It sits
+        outside the scroller so it can cover the row's full height,
+        scrollbar included. */}
+    <div class="spine" aria-hidden="true">
+        <span class="spine-label">{title}</span>
+    </div>
 
-    <ul class="strip" role="list" tabindex="0" aria-label={`${title} images`}>
-        {strip.map((image) => (
-            <li class="tile">
-                <Image
-                    src={image.src}
-                    alt={image.alt}
-                    widths={[480, 800, 1200, 1600]}
-                    sizes="(min-width: 60rem) 50vw, 25rem"
-                />
-            </li>
-        ))}
-    </ul>
+    <div class="scroller" tabindex="0" role="group" aria-label={title}>
+        <header class="intro">
+            <h2 class="title">
+                <a href={`/work/${project.id}/`}>{title}</a>
+            </h2>
+            <p class="summary">{summary}</p>
+        </header>
+
+        <ul class="strip" role="list" aria-label={`${title} images`}>
+            {strip.map((image) => (
+                <li class="tile">
+                    <Image
+                        src={image.src}
+                        alt={image.alt}
+                        widths={[480, 800, 1200, 1600]}
+                        sizes="(min-width: 60rem) 50vw, 25rem"
+                    />
+                </li>
+            ))}
+        </ul>
+    </div>
 </article>
 
 <style>
+    /* The row is a still frame holding the colours and the spine tab. */
     .row {
-        display: grid;
-        gap: var(--space-l);
-        padding-block: var(--space-2xl);
-        padding-inline-start: var(--gutter);
+        --spine-w: 3.5rem;
+        position: relative;
+        overflow: clip;
         background: var(--color-bg);
         color: var(--color-ink);
         border-top: 1px solid var(--color-line);
     }
 
-    @media (min-width: 60rem) {
-        .row {
-            grid-template-columns: minmax(16rem, 1fr) 2fr;
-            align-items: end;
-        }
+    /* Inside it the whole content scrolls: intro and images move together. */
+    .scroller {
+        display: flex;
+        align-items: end;
+        gap: var(--space-xl);
+        padding-block: var(--space-2xl);
+        padding-inline: var(--gutter);
+        overflow-x: auto;
+        overscroll-behavior-x: contain;
+        scroll-snap-type: x proximity;
+        /* Snap images clear of the spine tab, not under it. */
+        scroll-padding-inline: calc(var(--spine-w) + var(--space-s)) var(--gutter);
+        scrollbar-width: thin;
+        scrollbar-color: var(--color-line) transparent;
+    }
+
+    .spine {
+        position: absolute;
+        inset-block: 0;
+        left: 0;
+        z-index: 1;
+        display: grid;
+        place-items: center;
+        width: var(--spine-w);
+        background: var(--color-bg);
+        box-shadow: inset -1px 0 0 var(--color-line);
+        translate: -100% 0;
+        transition: translate var(--dur-base) var(--ease-out);
+    }
+
+    .row.is-scrolled .spine {
+        translate: 0 0;
+    }
+
+    .spine-label {
+        writing-mode: vertical-rl;
+        rotate: 180deg;
+        font-family: var(--font-display);
+        font-size: var(--step-1);
+        white-space: nowrap;
+    }
+
+    .intro {
+        flex: 0 0 clamp(16rem, 30vw, 36rem);
+        scroll-snap-align: start;
     }
 
     .title {
@@ -74,15 +126,9 @@ const { title, summary, accent, theme, strip } = project.data;
 
     .strip {
         display: flex;
-        gap: var(--space-s);
-        min-width: 0;
+        flex: 0 0 auto;
+        gap: var(--space-l);
         padding: 0;
-        padding-inline-end: var(--gutter);
-        overflow-x: auto;
-        overscroll-behavior-x: contain;
-        scroll-snap-type: x mandatory;
-        scrollbar-width: thin;
-        scrollbar-color: var(--color-line) transparent;
         list-style: none;
     }
 
@@ -97,3 +143,16 @@ const { title, summary, accent, theme, strip } = project.data;
         height: clamp(14rem, 28vw, 30rem);
     }
 </style>
+
+<script>
+    // Show the spine tab once the intro has scrolled out of the row.
+    for (const row of document.querySelectorAll<HTMLElement>(".row")) {
+        const scroller = row.querySelector<HTMLElement>(".scroller");
+        const intro = row.querySelector<HTMLElement>(".intro");
+        if (!scroller || !intro) continue;
+        const update = () =>
+            row.classList.toggle("is-scrolled", scroller.scrollLeft > intro.offsetWidth);
+        scroller.addEventListener("scroll", update, { passive: true });
+        update();
+    }
+</script>

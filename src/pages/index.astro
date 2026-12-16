@@ -3,6 +3,9 @@ import Base from "../layouts/Base.astro";
 import ProjectRow from "../components/ProjectRow.astro";
 import { getCollection } from "astro:content";
 import Hero from "../components/Hero.astro";
+import SectionStack from "../components/SectionStack.astro";
+import { projectStyle } from "../lib/projectStyle";
+import { site } from "../data/site";
 
 const projects = (
     await getCollection(
@@ -10,6 +13,16 @@ const projects = (
         ({ data }) => import.meta.env.DEV || !data.draft,
     )
 ).sort((a, b) => a.data.order - b.data.order);
+
+// One bar per [data-stack] section, in page order: the hero, then each project.
+const stackItems = [
+    { label: site.name, style: { "--color-bg": "var(--color-bg-hero)" } },
+    ...projects.map(({ data }) => ({
+        label: data.title,
+        theme: data.theme,
+        style: projectStyle(data),
+    })),
+];
 ---
 
 <Base>
@@ -19,4 +32,5 @@ const projects = (
             <ProjectRow project={p} />
         ))}
     </main>
+    <SectionStack items={stackItems} />
 </Base>

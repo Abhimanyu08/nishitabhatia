@@ -2,6 +2,8 @@ import { defineCollection } from "astro:content";
 import { glob } from "astro/loaders";
 import { z } from "astro/zod";
 
+const hex = z.string().regex(/^#[0-9a-f]{6}$/i);
+
 const projects = defineCollection({
   loader: glob({ pattern: "*.mdx", base: "./src/content/projects" }),
   schema: ({ image }) =>
@@ -11,10 +13,9 @@ const projects = defineCollection({
       client: z.string().optional(),
       year: z.number().int(),
       order: z.number(), // controls position on the home page
-      accent: z
-        .string()
-        .regex(/^#[0-9a-f]{6}$/i)
-        .optional(),
+      accent: hex.optional(),
+      // The project's own colours for its home-page row; overrides `theme`.
+      colors: z.object({ bg: hex, ink: hex }).optional(),
       theme: z.enum(["light", "dark"]).default("light"),
       cover: image(),
       coverAlt: z.string(),
